@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVIATOR MONITOR X</title>
+<style>
+body {
+  background: #080d18;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #00e5ff; }
+.card {
+  background: #151f30;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 15px auto;
+  max-width: 400px;
+}
+input, button {
+  padding: 13px;
+  border-radius: 8px;
+  border: none;
+  margin: 5px;
+}
+button {
+  background: #00c98d;
+  color: black;
+  font-weight: bold;
+}
+#resultado {
+  font-size: 24px;
+  color: #00e5ff;
+}
+</style>
+</head>
+<body>
+
+<h1>AVIATOR MONITOR X</h1>
+<p>Monitor de análise de rodadas</p>
+
+<div class="card">
+<h2>Registrar rodada</h2>
+<input id="vela" type="number"
+step="0.01" min="1"
+placeholder="Ex: 2.50">
+<br>
+<button onclick="registrar()">REGISTRAR</button>
+</div>
+
+<div class="card">
+<h2>Monitoramento</h2>
+<p>Rodadas analisadas: <span id="total">0</span></p>
+<p>Maior multiplicador: <span id="maior">0x</span></p>
+<p>Resultados acima de 100x: <span id="altas">0</span></p>
+<p id="resultado">Aguardando dados...</p>
+</div>
+
+<div class="card">
+<h2>Histórico</h2>
+<div id="historico"></div>
+</div>
+
+<script>
+let rodadas = [];
+let altas = 0;
+
+function registrar() {
+  const campo = document.getElementById("vela");
+  const valor = Number(campo.value);
+
+  if (!Number.isFinite(valor) || valor < 1) {
+    alert("Digite um multiplicador válido.");
+    return;
+  }
+
+  rodadas.unshift(valor);
+
+  if (valor >= 100) {
+    altas++;
+    document.getElementById("resultado").textContent =
+      "ALERTA: RODADA ACIMA DE 100x!";
+    if ("Notification" in window &&
+        Notification.permission === "granted") {
+      new Notification("AVIATOR MONITOR X",
+        {body: "Foi registrado um resultado acima de 100x."});
+    }
+  } else {
+    document.getElementById("resultado").textContent =
+      "Rodada registrada. Analisando histórico...";
+  }
+
+  document.getElementById("total").textContent = rodadas.length;
+  document.getElementById("maior").textContent =
+    Math.max(...rodadas) + "x";
+  document.getElementById("altas").textContent = altas;
+
+  document.getElementById("historico").innerHTML =
+    rodadas.slice(0, 30).map(v => "<p>" + v + "x</p>").join("");
+
+  campo.value = "";
+}
+</script>
+
+</body>
+</html>
