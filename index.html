@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,105 +7,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AVIATOR MONITOR X</title>
 <style>
-body {
-  background: #080d18;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
+*{box-sizing:border-box}
+body{
+background:#080d18;color:white;
+font-family:Arial;text-align:center;
+padding:18px;margin:0
 }
-h1 { color: #00e5ff; }
-.card {
-  background: #151f30;
-  padding: 20px;
-  border-radius: 15px;
-  margin: 15px auto;
-  max-width: 400px;
+h1{color:#00e5ff}
+.card{
+background:#121d30;padding:18px;
+border-radius:14px;margin:15px 0
 }
-input, button {
-  padding: 13px;
-  border-radius: 8px;
-  border: none;
-  margin: 5px;
+input,button{
+padding:13px;border-radius:8px;
+border:none;font-size:16px;margin:5px
 }
-button {
-  background: #00c98d;
-  color: black;
-  font-weight: bold;
+input{width:130px;text-align:center}
+button{
+background:#00c8e5;color:#001018;
+font-weight:bold;cursor:pointer
 }
-#resultado {
-  font-size: 24px;
-  color: #00e5ff;
-}
+.result{font-size:28px;color:#00ff9d}
+.small{color:#aab8ca;font-size:13px}
+ul{padding:0;list-style:none}
+li{padding:9px;border-bottom:1px solid #26364d}
+.alert{color:#ffca55;font-weight:bold}
 </style>
 </head>
 <body>
 
 <h1>AVIATOR MONITOR X</h1>
-<p>Monitor de análise de rodadas</p>
+<p class="small">Painel de análise estatística</p>
 
 <div class="card">
-<h2>Registrar rodada</h2>
-<input id="vela" type="number"
-step="0.01" min="1"
-placeholder="Ex: 2.50">
+<h3>Registrar resultado</h3>
+<input id="valor" type="number" step="0.01"
+min="1" placeholder="Ex: 2.50">
 <br>
-<button onclick="registrar()">REGISTRAR</button>
+<button onclick="adicionar()">ADICIONAR VELA</button>
 </div>
 
 <div class="card">
-<h2>Monitoramento</h2>
-<p>Rodadas analisadas: <span id="total">0</span></p>
-<p>Maior multiplicador: <span id="maior">0x</span></p>
-<p>Resultados acima de 100x: <span id="altas">0</span></p>
-<p id="resultado">Aguardando dados...</p>
+<h3>Velas registradas</h3>
+<div class="result" id="total">0</div>
+<p class="small">Total de resultados</p>
 </div>
 
 <div class="card">
-<h2>Histórico</h2>
-<div id="historico"></div>
+<h3>Estatísticas</h3>
+<p>Acima de 10x: <b id="dez">0</b></p>
+<p>Acima de 100x: <b id="cem">0</b></p>
+<p>Maior resultado: <b id="maior">0x</b></p>
+<p>Média: <b id="media">0x</b></p>
+</div>
+
+<div class="card">
+<h3>Monitor de velas altas</h3>
+<p id="alerta" class="alert">
+Aguardando resultados...
+</p>
+<p class="small">
+As estatísticas não preveem as próximas rodadas.
+</p>
+</div>
+
+<div class="card">
+<h3>Histórico</h3>
+<ul id="historico"></ul>
+<button onclick="limpar()">LIMPAR HISTÓRICO</button>
 </div>
 
 <script>
-let rodadas = [];
-let altas = 0;
+let velas = [];
 
-function registrar() {
-  const campo = document.getElementById("vela");
-  const valor = Number(campo.value);
+function adicionar(){
+ const campo=document.getElementById("valor");
+ const n=Number(campo.value);
 
-  if (!Number.isFinite(valor) || valor < 1) {
-    alert("Digite um multiplicador válido.");
-    return;
-  }
+ if(!Number.isFinite(n)||n<1){
+ alert("Digite um resultado válido.");
+ return;
+ }
 
-  rodadas.unshift(valor);
-
-  if (valor >= 100) {
-    altas++;
-    document.getElementById("resultado").textContent =
-      "ALERTA: RODADA ACIMA DE 100x!";
-    if ("Notification" in window &&
-        Notification.permission === "granted") {
-      new Notification("AVIATOR MONITOR X",
-        {body: "Foi registrado um resultado acima de 100x."});
-    }
-  } else {
-    document.getElementById("resultado").textContent =
-      "Rodada registrada. Analisando histórico...";
-  }
-
-  document.getElementById("total").textContent = rodadas.length;
-  document.getElementById("maior").textContent =
-    Math.max(...rodadas) + "x";
-  document.getElementById("altas").textContent = altas;
-
-  document.getElementById("historico").innerHTML =
-    rodadas.slice(0, 30).map(v => "<p>" + v + "x</p>").join("");
-
-  campo.value = "";
+ velas.unshift(n);
+ campo.value="";
+ atualizar();
 }
-</script>
 
+function atualizar(){
+ const total=velas.length;
+ const acima10=velas.filter(v=>v>=10).length;
+ const acima100=velas.filter(v=>v>=100).length;
+ const maior=total?Math.max(...velas):0;
+ const media=total?
+ velas.reduce((a,b)=>a+b,0)/total:0;
+
+ document.getElementById("total").textContent=total;
+ document.getElementById("dez").textContent=acima10;
+ document.getElementById("cem").textContent=acima100;
+ document.getElementById("maior").textContent=maior.toFixed(2)+"x";
+ document.getElementById("media").textContent=media.toFixed(2)+"x";
+
+ const lista=document.getElementById("historico");
+ lista.innerHTML="";
+
+ velas.slice(0,50).forEach(v=>{
+ const li=document.createElement("li");
+ li.textContent=v.toFixed(2)+"x";
+ lista.appendChild(li);
+ });
+
+ document.getElementById("alerta").textContent=
+ acima100>0?
+ "Já foram registradas velas acima de 100x no histórico. Isso não indica uma próxima entrada."
+ :"Nenhuma vela acima de 100x registrada ainda.";
+}
+
+function limpar(){
+ if(confirm("Deseja apagar todo o histórico?")){
+ velas=[];
+ atualizar();
+ }
+}
+
+atualizar();
+</script>
 </body>
 </html>
