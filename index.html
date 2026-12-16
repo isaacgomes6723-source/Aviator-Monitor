@@ -1,134 +1,281 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AVIATOR MONITOR X</title>
+<title>AVIATOR MONITOR X V2</title>
 <style>
 *{box-sizing:border-box}
 body{
-background:#080d18;color:white;
-font-family:Arial;text-align:center;
-padding:18px;margin:0
+  margin:0;padding:18px;
+  background:#080d18;color:white;
+  font-family:Arial,sans-serif;
 }
-h1{color:#00e5ff}
+h1{color:#00e5ff;text-align:center}
+.sub{text-align:center;color:#9baabe}
 .card{
-background:#121d30;padding:18px;
-border-radius:14px;margin:15px 0
+  background:#121d30;
+  border:1px solid #26364e;
+  padding:17px;border-radius:14px;
+  margin:14px 0;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat{
+  background:#0b1424;
+  padding:14px;border-radius:10px;
+  text-align:center;
+}
+.stat strong{
+  display:block;font-size:25px;
+  color:#00e5ff;margin-top:8px;
 }
 input,button{
-padding:13px;border-radius:8px;
-border:none;font-size:16px;margin:5px
+  width:100%;padding:14px;
+  border-radius:9px;border:none;
+  font-size:16px;margin:6px 0;
 }
-input{width:130px;text-align:center}
+input{background:#e8edf5;color:#111}
 button{
-background:#00c8e5;color:#001018;
-font-weight:bold;cursor:pointer
+  background:#00cfa2;color:#06121b;
+  font-weight:bold;cursor:pointer;
 }
-.result{font-size:28px;color:#00ff9d}
-.small{color:#aab8ca;font-size:13px}
-ul{padding:0;list-style:none}
-li{padding:9px;border-bottom:1px solid #26364d}
-.alert{color:#ffca55;font-weight:bold}
+.secondary{background:#26364e;color:white}
+.danger{background:#a52c39;color:white}
+table{width:100%;border-collapse:collapse}
+td,th{
+  padding:11px 5px;
+  border-bottom:1px solid #29374c;
+  text-align:center;
+}
+.green{color:#00e5a0}
+.red{color:#ff6474}
+.yellow{color:#ffd45c}
+.bar{
+  height:12px;background:#26364e;
+  border-radius:10px;overflow:hidden;
+  margin:8px 0 15px;
+}
+.fill{height:100%;background:#00d9b0}
+#alerta{
+  text-align:center;font-weight:bold;
+  padding:12px;border-radius:10px;
+  background:#18283c;color:#ffd45c;
+}
+.small{font-size:12px;color:#9baabe}
 </style>
 </head>
 <body>
 
 <h1>AVIATOR MONITOR X</h1>
-<p class="small">Painel de análise estatística</p>
+<p class="sub">PAINEL ESTATÍSTICO V2</p>
 
 <div class="card">
 <h3>Registrar resultado</h3>
 <input id="valor" type="number" step="0.01"
-min="1" placeholder="Ex: 2.50">
-<br>
-<button onclick="adicionar()">ADICIONAR VELA</button>
+min="1" placeholder="Exemplo: 2.50">
+<button onclick="registrar()">+ REGISTRAR VELA</button>
+<div id="alerta">Aguardando registro...</div>
 </div>
 
 <div class="card">
-<h3>Velas registradas</h3>
-<div class="result" id="total">0</div>
-<p class="small">Total de resultados</p>
+<h3>Estatísticas gerais</h3>
+<div class="grid">
+<div class="stat">Rodadas
+<strong id="total">0</strong></div>
+<div class="stat">Média
+<strong id="media">0x</strong></div>
+<div class="stat">Abaixo de 2x
+<strong id="baixas">0</strong></div>
+<div class="stat">A partir de 10x
+<strong id="altas">0</strong></div>
+</div>
 </div>
 
 <div class="card">
-<h3>Estatísticas</h3>
-<p>Acima de 10x: <b id="dez">0</b></p>
-<p>Acima de 100x: <b id="cem">0</b></p>
-<p>Maior resultado: <b id="maior">0x</b></p>
-<p>Média: <b id="media">0x</b></p>
+<h3>Distribuição dos resultados</h3>
+<p>Baixas (1x até 1.99x)</p>
+<div class="bar"><div class="fill" id="bar1"></div></div>
+<p>Médias (2x até 9.99x)</p>
+<div class="bar"><div class="fill" id="bar2"></div></div>
+<p>Altas (10x ou mais)</p>
+<div class="bar"><div class="fill" id="bar3"></div></div>
 </div>
 
 <div class="card">
-<h3>Monitor de velas altas</h3>
-<p id="alerta" class="alert">
-Aguardando resultados...
+<h3>Gráfico das últimas rodadas</h3>
+<div id="grafico" style="display:flex;align-items:end;gap:5px;height:130px;overflow:hidden">
+</div>
+<p class="small">Cada barra representa um resultado registrado.</p>
+</div>
+
+<div class="card">
+<h3>Histórico de rodadas</h3>
+<table>
+<thead>
+<tr><th>Rodada</th><th>Multiplicador</th><th>Tipo</th></tr>
+</thead>
+<tbody id="historico"></tbody>
+</table>
+<p id="vazio" class="sub">Nenhum resultado registrado.</p>
+</div>
+
+<div class="card">
+<h3>Ferramentas</h3>
+<button class="secondary" onclick="desfazer()">DESFAZER ÚLTIMO</button>
+<button class="secondary" onclick="exportar()">EXPORTAR HISTÓRICO</button>
+<button class="danger" onclick="limpar()">LIMPAR HISTÓRICO</button>
+</div>
+
+<p class="sub small">
+AVIATOR MONITOR X V2<br>
+Análise estatística de resultados registrados.
+Não garante nem prevê resultados futuros.
 </p>
-<p class="small">
-As estatísticas não preveem as próximas rodadas.
-</p>
-</div>
-
-<div class="card">
-<h3>Histórico</h3>
-<ul id="historico"></ul>
-<button onclick="limpar()">LIMPAR HISTÓRICO</button>
-</div>
 
 <script>
-let velas = [];
+let dados=[];
 
-function adicionar(){
- const campo=document.getElementById("valor");
- const n=Number(campo.value);
+try{
+ dados=JSON.parse(
+ localStorage.getItem("aviatorV2")||"[]"
+ );
+ if(!Array.isArray(dados))dados=[];
+}catch(e){dados=[];}
 
- if(!Number.isFinite(n)||n<1){
- alert("Digite um resultado válido.");
- return;
+function salvar(){
+ localStorage.setItem(
+ "aviatorV2",JSON.stringify(dados)
+ );
+}
+
+function registrar(){
+ let campo=document.getElementById("valor");
+ let n=Number(campo.value);
+
+ if(!campo.value||!Number.isFinite(n)||n<1){
+  alert("Digite um multiplicador válido, maior ou igual a 1.");
+  return;
  }
 
- velas.unshift(n);
+ dados.unshift({
+  valor:n,
+  hora:new Date().toLocaleTimeString("pt-BR")
+ });
+
+ salvar();
  campo.value="";
  atualizar();
+
+ let alerta=document.getElementById("alerta");
+ if(n>=10){
+  alerta.innerHTML="RESULTADO ALTO REGISTRADO: "+n.toFixed(2)+"x";
+ }else{
+  alerta.innerHTML="Resultado registrado: "+n.toFixed(2)+"x";
+ }
 }
 
 function atualizar(){
- const total=velas.length;
- const acima10=velas.filter(v=>v>=10).length;
- const acima100=velas.filter(v=>v>=100).length;
- const maior=total?Math.max(...velas):0;
- const media=total?
- velas.reduce((a,b)=>a+b,0)/total:0;
+ let total=dados.length;
+ let baixas=dados.filter(x=>x.valor<2).length;
+ let medias=dados.filter(x=>x.valor>=2&&x.valor<10).length;
+ let altas=dados.filter(x=>x.valor>=10).length;
+
+ let soma=dados.reduce((a,b)=>a+b.valor,0);
+ let media=total?soma/total:0;
 
  document.getElementById("total").textContent=total;
- document.getElementById("dez").textContent=acima10;
- document.getElementById("cem").textContent=acima100;
- document.getElementById("maior").textContent=maior.toFixed(2)+"x";
  document.getElementById("media").textContent=media.toFixed(2)+"x";
+ document.getElementById("baixas").textContent=baixas;
+ document.getElementById("altas").textContent=altas;
 
- const lista=document.getElementById("historico");
- lista.innerHTML="";
+ function largura(q){
+  return total?(q/total*100)+"%":"0%";
+ }
 
- velas.slice(0,50).forEach(v=>{
- const li=document.createElement("li");
- li.textContent=v.toFixed(2)+"x";
- lista.appendChild(li);
+ document.getElementById("bar1").style.width=largura(baixas);
+ document.getElementById("bar2").style.width=largura(medias);
+ document.getElementById("bar3").style.width=largura(altas);
+
+ let tabela=document.getElementById("historico");
+ tabela.innerHTML="";
+
+ dados.slice(0,30).forEach((x,i)=>{
+  let tipo=x.valor>=10?"ALTA":x.valor>=2?"MÉDIA":"BAIXA";
+  let classe=x.valor>=10?"green":x.valor>=2?"yellow":"red";
+
+  tabela.innerHTML+=`
+  <tr>
+  <td>${total-i}</td>
+  <td class="${classe}">${x.valor.toFixed(2)}x</td>
+  <td class="${classe}">${tipo}</td>
+  </tr>`;
  });
 
+ document.getElementById("vazio").style.display=
+ total?"none":"block";
+
+ let grafico=document.getElementById("grafico");
+ grafico.innerHTML="";
+
+ let ultimos=dados.slice(0,20).reverse();
+ let max=Math.max(10,...ultimos.map(x=>x.valor));
+
+ ultimos.forEach(x=>{
+  let altura=Math.max(5,(x.valor/max)*100);
+  let cor=x.valor>=10?"#00e5a0":
+          x.valor>=2?"#ffd45c":"#ff6474";
+
+  grafico.innerHTML+=`
+  <div title="${x.valor}x"
+  style="flex:1;min-width:9px;height:${altura}%;
+  background:${cor};border-radius:4px 4px 0 0">
+  </div>`;
+ });
+}
+
+function desfazer(){
+ if(!dados.length)return;
+ dados.shift();
+ salvar();
+ atualizar();
  document.getElementById("alerta").textContent=
- acima100>0?
- "Já foram registradas velas acima de 100x no histórico. Isso não indica uma próxima entrada."
- :"Nenhuma vela acima de 100x registrada ainda.";
+ "Último registro removido.";
 }
 
 function limpar(){
- if(confirm("Deseja apagar todo o histórico?")){
- velas=[];
+ if(!confirm("Deseja apagar todo o histórico?"))return;
+ dados=[];
+ salvar();
  atualizar();
- }
+ document.getElementById("alerta").textContent=
+ "Histórico limpo.";
 }
+
+function exportar(){
+ let linhas="Rodada,Multiplicador,Horario\n";
+ dados.forEach((x,i)=>{
+  linhas+=`${i+1},${x.valor},${x.hora}\n`;
+ });
+
+ let arquivo=new Blob([linhas],{type:"text/csv"});
+ let url=URL.createObjectURL(arquivo);
+ let a=document.createElement("a");
+ a.href=url;
+ a.download="historico-aviator.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+document.getElementById("valor").addEventListener(
+ "keydown",function(e){
+  if(e.key==="Enter")registrar();
+ }
+);
 
 atualizar();
 </script>
